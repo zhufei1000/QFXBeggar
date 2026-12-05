@@ -747,7 +747,7 @@ function addon:CreateJournalWatchPanel()
     frame:SetWidth(PANEL_WIDTH)
     frame:SetPoint("TOPRIGHT", EncounterJournal, "TOPLEFT", -2, 0)
     frame:SetPoint("BOTTOMRIGHT", EncounterJournal, "BOTTOMLEFT", -2, 0)
-    frame:SetFrameStrata(EncounterJournal:GetFrameStrata())
+    -- Inherit the parent strata without reading a potentially secret value.
     frame:SetFrameLevel((EncounterJournal:GetFrameLevel() or 1) + 2)
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)

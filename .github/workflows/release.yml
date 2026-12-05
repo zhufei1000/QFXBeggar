@@ -55,7 +55,7 @@ jobs:
           version=$(sed -n 's/^## Version:[[:space:]]*//p' QFXBeggar.toc | head -n 1 | tr -d '\r')
           test "${RELEASE_TAG}" = "${version}"
           grep -qxF "addon.version = \"${version}\"" Core.lua
-          grep -q '^## Interface:.*120105' QFXBeggar.toc
+          grep -Eq '^## Interface:[[:space:]]*([0-9]+,[[:space:]]*)*120107([[:space:]]*,|[[:space:]]*$)' QFXBeggar.toc
           grep -qx '## X-Curse-Project-ID: 1679863' QFXBeggar.toc
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 

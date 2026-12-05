@@ -1,5 +1,10 @@
 # QFXBeggar
 
+## 1.0.28
+
+- Support WoW Retail 12.1.7 while retaining 12.1.5 compatibility.
+- Let the wishlist panel inherit the Encounter Journal's frame strata safely under the 12.1.7 API restrictions.
+
 ## 1.0.27
 
 - Use Blizzard's per-class/per-specialization eligibility API for broad-use trinkets shared by tank, healer and damage specializations.
