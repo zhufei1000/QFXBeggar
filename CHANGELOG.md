@@ -1,5 +1,10 @@
 # QFXBeggar
 
+## 1.0.29
+
+- Fix "script ran too long" when taking the owned-item snapshot: scan the bags once per snapshot instead of once per watched item, and probe each slot with `C_Container.GetContainerItemID` before reading GUIDs.
+- Support WoW Retail 12.1.7 (`120107`) only; earlier interface versions are no longer targeted.
+
 ## 1.0.28
 
 - Support WoW Retail 12.1.7 while retaining 12.1.5 compatibility.

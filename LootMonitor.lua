@@ -513,6 +513,16 @@ local function GetBagGUID(bag, slot)
     return C_Item.GetItemGUID(location)
 end
 
+-- Cheap itemID-only probe: avoids building the full ContainerItemInfo table
+-- (hyperlink string included) for every scanned slot.
+local function GetBagItemID(bag, slot)
+    if C_Container.GetContainerItemID then
+        return C_Container.GetContainerItemID(bag, slot)
+    end
+    local info = C_Container.GetContainerItemInfo(bag, slot)
+    return info and info.itemID or nil
+end
+
 local function ForEachBagItem(callback)
     local maxBag = NUM_BAG_SLOTS or 4
     for bag = 0, maxBag do
@@ -527,15 +537,20 @@ local function ForEachBagItem(callback)
 end
 
 function addon:SnapshotOwnedItemGUIDs(itemID)
+    if not itemID then return end
     knownOwnedGUIDs[itemID] = {}
-    ForEachBagItem(function(bag, slot, info)
-        if info.itemID == itemID then
-            local guid = GetBagGUID(bag, slot)
-            if guid and not issecretvalue(guid) then
-                knownOwnedGUIDs[itemID][guid] = true
+    local maxBag = NUM_BAG_SLOTS or 4
+    for bag = 0, maxBag do
+        local slots = C_Container.GetContainerNumSlots(bag) or 0
+        for slot = 1, slots do
+            if GetBagItemID(bag, slot) == itemID then
+                local guid = GetBagGUID(bag, slot)
+                if guid and not issecretvalue(guid) then
+                    knownOwnedGUIDs[itemID][guid] = true
+                end
             end
         end
-    end)
+    end
 end
 
 function addon:ClearOwnedItemGUIDs(itemID)
@@ -543,8 +558,28 @@ function addon:ClearOwnedItemGUIDs(itemID)
 end
 
 local function SnapshotAllWatchedItems()
+    if not addon.db or not addon.db.watchlist then return end
+    -- One bag pass for the whole watchlist (O(slots)), not one pass per
+    -- watched item (O(watchlist * slots)); the latter trips the script watchdog.
+    local wanted
     for itemID in pairs(addon.db.watchlist) do
-        addon:SnapshotOwnedItemGUIDs(itemID)
+        wanted = wanted or {}
+        wanted[itemID] = true
+        knownOwnedGUIDs[itemID] = {}
+    end
+    if not wanted then return end
+    local maxBag = NUM_BAG_SLOTS or 4
+    for bag = 0, maxBag do
+        local slots = C_Container.GetContainerNumSlots(bag) or 0
+        for slot = 1, slots do
+            local itemID = GetBagItemID(bag, slot)
+            if itemID and wanted[itemID] then
+                local guid = GetBagGUID(bag, slot)
+                if guid and not issecretvalue(guid) then
+                    knownOwnedGUIDs[itemID][guid] = true
+                end
+            end
+        end
     end
 end
 
